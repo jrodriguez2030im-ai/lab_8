@@ -65,3 +65,43 @@ def generar_reporte(productos):
   
         
   pass
+
+
+from functools import reduce
+
+
+def generar_reporte(productos):
+    # disponibles: lista de nombres con stock > 0, usando filter y map con lambda.
+    disponibles = list(
+        map(lambda p: p["nombre"], filter(lambda p: p["stock"] > 0, productos))
+    )
+
+    # valor_total: suma de precio * stock, usando map y reduce con lambda y valor inicial 0.
+    valor_total = reduce(
+        lambda suma, subtotal: suma + subtotal,
+        map(lambda p: p["precio"] * p["stock"], productos),
+        0
+    )
+
+    # hay_agotados: booleano que indica si algún stock es 0, usando any sobre map con lambda.
+    hay_agotados = any(map(lambda p: p["stock"] == 0, productos))
+
+    # categorias: set con todas las categorías, usando comprensión de sets.
+    categorias = {producto["categoria"] for producto in productos}
+
+    # precios_con_recargo: lambda para recargo del 10% redondeado a 2 decimales,
+    # invocada dentro de una comprensión de listas solo para stock > 0.
+    aplicar_recargo = lambda precio: round(precio * 1.10, 2)
+    precios_con_recargo = [
+        (producto["nombre"], aplicar_recargo(producto["precio"]))
+        for producto in productos
+        if producto["stock"] > 0
+    ]
+
+    return {
+        "disponibles": disponibles,
+        "valor_total": valor_total,
+        "hay_agotados": hay_agotados,
+        "categorias": categorias,
+        "precios_con_recargo": precios_con_recargo,
+    }
